@@ -22,10 +22,10 @@ The original implementation's `Dispose()` called `RevertToSelf()` but did not cl
 | GMS3 file version | `3.14.0.1109` |
 | Assembly version | `3.14.0.0` |
 | Assembly | `GameManagerServiceLib.dll` |
-| Original SHA-256 | `955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC` |
-| Historical patched hash transcription (INVALID — 63 hex characters) | `11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908` |
+| Original SHA-256 | `955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC` |
+| Experimental patched SHA-256 (matches installed-file report) | `11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908E` |
 
-The original hash is the 64-character value recorded during the investigation; the original binary has not been independently rehashed for this publication. The historical patched value above is incomplete: SHA-256 requires exactly 64 hexadecimal characters. It cannot identify a binary reliably. Do not guess the missing character or use that value for verification. Recompute the SHA-256 from the known patched DLL before releasing or deploying a reproduced patch. See [the hash gate](PATCH-APPLICATION.md#4-modified-binary-verification--blocked-pending-hash-recovery). Do not assume that another GMS3 release contains the same code.
+Both hashes were recomputed directly from the two investigator-supplied DLLs on 30 December 2026. The supplied original file was 708,808 bytes and the patched file was 691,200 bytes. The patched fingerprint matched a fresh PowerShell SHA-256 result from the investigator's installed file. The correction resolves two transcription errors in earlier drafts. The original is identified as the original backup supplied by the investigator; a hash does not prove vendor provenance. See [the hash gate](PATCH-APPLICATION.md#4-modified-binary-verification). Do not assume another GMS3 release contains the same code.
 
 ## Original decompiled class
 
@@ -120,7 +120,7 @@ The patch retains **both handles until disposal** after successful duplication. 
 
 ### Source versus binary
 
-The patched listing came from the investigator's experimental DLL, not a reconstructed example. No binary has been supplied for independent hash verification or compilation in preparing this pack. Decompiled C# can recompile to different bytes because of compiler and assembly metadata differences. A newly built DLL must not be called the exact tested binary unless a valid independently verified SHA-256 matches.
+The patched listing came from the investigator's experimental DLL, not a reconstructed example. Both supplied binaries were independently hashed for this publication. A limited, read-only string inspection also found the names of the added token fields and `CloseTokenHandles` in the patched file; those exact names were not found in the supplied original. This is consistent with the supplied listings, but is not a full independently decompiled IL comparison. Neither DLL was executed or rebuilt here. Decompiled C# can recompile to different bytes because of compiler and assembly metadata differences. A newly built DLL must not be called the exact tested binary unless its SHA-256 matches.
 
 ## WPA handle-tracing interpretation
 

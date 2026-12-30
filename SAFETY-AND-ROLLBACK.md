@@ -22,13 +22,13 @@ The investigation was performed against:
 
 Original binary SHA-256:
 
-`955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC`
+`955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC`
 
-Historical patched hash transcription (INVALID; not a SHA-256):
+Experimental patched binary SHA-256:
 
-`11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908`
+`11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908E`
 
-**Do not apply the modification if the original DLL hash does not match exactly.** The historical patched value is only 63 characters. Deployment is blocked until the known patched DLL is rehashed and the full hash verified independently; no guessed correction is acceptable. Do not infer compatibility from a similar filename or version string.
+Both hash values are calculated from the investigator-supplied files; the patched value also matches the reported installed file. **Do not apply the modification if the original DLL hash does not match exactly. Do not deploy a candidate if its patched hash does not match exactly.** Matching hashes do not establish safety, compatibility or vendor authenticity. Do not infer compatibility from a similar filename or version string. Use only the corrected hashes in this revision.
 
 ## Operational risks
 
@@ -58,7 +58,7 @@ Example:
 ```powershell
 $Installed = 'C:\Program Files (x86)\Razer\Razer Services\GMS3\GameManagerServiceLib.dll'
 $Backup = Join-Path $env:USERPROFILE 'Desktop\GameManagerServiceLib.original.dll'
-$ExpectedOriginal = '955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
+$ExpectedOriginal = '955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
 
 $ServiceName = '<actual service Name from Get-Service>'
 if ($ServiceName -like '<*') {

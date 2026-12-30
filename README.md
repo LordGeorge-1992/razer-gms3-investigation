@@ -31,7 +31,18 @@ These are the versions used during this investigation, not a compatibility state
 
 The experimental modification is version-specific. Verify the original DLL's SHA-256 before making any change. If it does not match the hash documented here, stop. A matching product or assembly version is not enough.
 
-The repository documents the findings and supplies both decompiled class listings. It does not distribute a modified Razer binary. **Deployment is currently blocked:** the historical patched hash transcription is 63 characters rather than the required 64. A complete rehash of the known patched DLL and independent review are needed before any deployment. The original hash is recorded but has not been independently rehashed in preparing this documentation.
+The repository documents the findings and supplies both decompiled class listings. It does not distribute a modified Razer binary.
+
+### Verified binary fingerprints
+
+Both SHA-256 values were recomputed directly from the investigator's supplied original and experimental DLL files on 30 December 2026. The patched file's hash also matches the investigator's PowerShell output for the installed DLL.
+
+| File | SHA-256 |
+|---|---|
+| Original (supplied backup) | `955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC` |
+| Experimental patched DLL | `11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908E` |
+
+Earlier draft hashes included transcription errors; use these corrected values only. Hash verification establishes file identity, not authenticity, compatibility, safety, or successful reproduction. Review the implementation and all [precautions](SAFETY-AND-ROLLBACK.md) before considering any local modification. No general deployment recommendation is made.
 
 ## Findings at a glance
 

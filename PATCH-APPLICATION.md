@@ -1,6 +1,6 @@
 # Experimental patch: verification and application
 
-> **Warning:** This is an experimental, unsupported, version-specific modification. It is not an official Razer patch and is not guaranteed to fix handle growth, automatic profile switching or other Synapse/GMS3 problems. Modifying vendor binaries can break the service or be overwritten by repair/update operations. Proceed only if you understand how to restore the original file. **Current status: source review only; deployment is blocked because the recorded patched hash is incomplete (63 characters).**
+> **Warning:** This is an experimental, unsupported, version-specific modification. It is not an official Razer patch and is not guaranteed to fix handle growth, automatic profile switching or other Synapse/GMS3 problems. Modifying vendor binaries can break the service or be overwritten by repair/update operations. Proceed only if you understand how to restore the original file. **Both binary SHA-256 values have now been independently recomputed from supplied files. This does not mean the patch is independently validated, safe, or guaranteed to work.**
 
 ## 1. Exact original-binary verification
 
@@ -10,11 +10,11 @@ The patch was investigated against:
 - `GameManagerServiceLib.dll` assembly version: `3.14.0.0`
 - Original SHA-256:
 
-`955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC`
+`955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC`
 
 **If the installed original DLL does not have exactly this SHA-256, stop. Do not apply this modification.** A matching version string alone is not sufficient.
 
-Hashing is read-only. Use PowerShell and adjust the path only if your installation is located elsewhere:
+The original hash above was computed directly from the investigator-supplied original file. Hashing is read-only. Use PowerShell and adjust the path only if your installation is located elsewhere:
 
 ```powershell
 $Dll = 'C:\Program Files (x86)\Razer\Razer Services\GMS3\GameManagerServiceLib.dll'
@@ -24,7 +24,7 @@ if (-not (Test-Path -LiteralPath $Dll)) {
 }
 
 $Actual = (Get-FileHash -LiteralPath $Dll -Algorithm SHA256).Hash.ToUpperInvariant()
-$Expected = '955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
+$Expected = '955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
 
 "Actual:   $Actual"
 "Expected: $Expected"
@@ -43,10 +43,13 @@ Do not proceed until the original DLL is backed up somewhere outside the GMS3 in
 ```powershell
 $Dll = 'C:\Program Files (x86)\Razer\Razer Services\GMS3\GameManagerServiceLib.dll'
 $Backup = Join-Path $env:USERPROFILE 'Desktop\GameManagerServiceLib.original.dll'
-$Expected = '955D4BBD372FAB1E582DA3CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
+$Expected = '955D4BBD372FAB1E582DA5CE955A3A94BAEB0B6D1C17BE976FE391CFC19513CC'
 
 if (Test-Path -LiteralPath $Backup) {
     throw 'Backup already exists; verify it or choose a new path. Do not overwrite it.'
+}
+if ((Get-FileHash -LiteralPath $Dll -Algorithm SHA256 -ErrorAction Stop).Hash -ne $Expected) {
+    throw 'Installed original DLL hash mismatch. Do not create a misleading backup.'
 }
 Copy-Item -LiteralPath $Dll -Destination $Backup -ErrorAction Stop
 if ((Get-FileHash -LiteralPath $Backup -Algorithm SHA256).Hash -ne $Expected) {
@@ -204,7 +207,7 @@ The patched class adds explicit ownership tracking and cleanup for both token ha
 
 ### Review notes and limitations
 
-This is the actual patched class as supplied from the decompilation, not a newly reconstructed reference implementation. It was reported as decompiled from the experimental modified DLL. Its binary identity cannot be independently verified here, and the recorded patched hash is incomplete.
+This is the actual patched class as supplied from the decompilation, not a newly reconstructed reference implementation. It was reported as decompiled from the experimental modified DLL. The investigator-supplied patched binary has been independently hashed and matches the installed-file checksum reported by the investigator. The pasted source was not independently redecompiled or rebuilt here.
 
 There are still edge cases worth understanding:
 
@@ -217,42 +220,37 @@ There are still edge cases worth understanding:
 
 The patch is therefore a targeted correction to the identified missing cleanup paths, not a claim that every possible exceptional path is leak-proof.
 
-## 4. Modified-binary verification — blocked pending hash recovery
+## 4. Modified-binary verification
 
-The previously transcribed patched value was:
+The experiment's patched DLL has the following verified SHA-256:
 
-`11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908`
+`11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908E`
 
-**This is only 63 hexadecimal characters, not a valid SHA-256. Do not deploy a patch based on it.** The investigator must recover the complete hash directly from the known patched DLL, for example:
+This was independently calculated from the supplied patched binary and matches the investigator's fresh PowerShell output for the installed DLL. The earlier 63-character transcription has been corrected.
 
-```powershell
-$Patched = 'C:\Path\To\GameManagerServiceLib-patched.dll'
-Get-FileHash -LiteralPath $Patched -Algorithm SHA256 | Format-List
-```
-
-Record the complete output and confirm the file is the actual previously tested binary, not the original or a later rebuild. Do not infer the missing character, generate a candidate from the source listing, or treat the hash as evidence of authenticity by itself.
-
-Once this repository contains the complete independently verified expected hash, a candidate may be checked using the following fail-closed verification. Until then it deliberately stops.
+If recreating the experimental edit, save the candidate DLL outside the installation directory first and check it:
 
 ```powershell
 $Patched = 'C:\Path\To\GameManagerServiceLib-patched.dll'
-$ExpectedPatched = '<UNVERIFIED: replace only with recovered 64-character SHA-256>'
+$ExpectedPatched = '11870D7A81E03E27CAADA3EB6C16FF022D05353191AB658D908AB1351706908E'
 if ($ExpectedPatched -notmatch '^[0-9A-Fa-f]{64}$') {
-    throw 'No valid verified patched SHA-256 is published. Stop.'
+    throw 'Invalid expected SHA-256. Stop.'
 }
-$ActualPatched = (Get-FileHash -LiteralPath $Patched -Algorithm SHA256).Hash
+$ActualPatched = (Get-FileHash -LiteralPath $Patched -Algorithm SHA256 -ErrorAction Stop).Hash
 if ($ActualPatched -ne $ExpectedPatched) {
     throw 'Modified DLL hash mismatch. Do not deploy.'
 }
 'Candidate matches the recorded binary hash; this does not guarantee safety.'
 ```
 
-Even an equivalent dnSpyEx recompile can have a different hash. A different binary requires its own review and testing; it is not the tested patch. This repository distributes no DLL.
+A matching hash verifies byte identity with the supplied experimental file, not vendor authenticity or safety. Even a source-equivalent dnSpyEx recompile can produce a different hash because of assembly metadata, compiler output and other factors. A different binary requires its own review and testing; it is not the tested patch. This repository distributes no DLL, and a byte-identical build from the decompiled listing has not been demonstrated.
 
 ## 5. Reproduction and deployment status
 
 For source inspection, open a verified copy of the original assembly in dnSpyEx or ILSpy and navigate to `Razer.GameManagerServiceLib.Impersonator`. Compare it with the two documented listings, inspect the existing `Win32` interop signatures and references to `CurrentUserToken`, and check same-thread disposal and error handling. Keep the original assembly unchanged. The displayed listing is formatted decompiled C# (including `nint`); compatibility with the editor and exact binary reproduction have not been established.
 
-**Do not install or deploy a modified DLL at present.** Restore the complete known-patched hash and independently validate the implementation and deployment procedure first. A matching original hash is necessary, not sufficient. For any future validated deployment, a recoverable verified original backup, a controlled test environment, confirmation that the correct service is stopped before file replacement, verification of the installed file, and monitoring across repeated game launches and restarts are essential. Never disable signature validation or other security controls to make an experimental binary load.
+The listing must remain in the original `Razer.GameManagerServiceLib` namespace and retain the existing interop declarations. It is not a standalone class project. For local source investigation, edit a working copy only, not the installed assembly, and compare the resulting bytes to the verified hash above. If either original or patched hash does not match, stop; do not deploy under this procedure.
+
+If a technically experienced reader independently validates the implementation and elects to test the exact binary, first make a recoverable verified original backup, use a controlled test environment, confirm that the correct service is stopped before file replacement, verify the installed file, and monitor the service across repeated game launches and restarts. A matching original and modified hash is necessary, not sufficient. Never disable signature validation or other security controls to make an experimental binary load. Prefer an official vendor fix if available.
 
 See [SAFETY-AND-ROLLBACK.md](SAFETY-AND-ROLLBACK.md) for rollback of an already modified installation, and [DIAGNOSTICS.md](DIAGNOSTICS.md) for non-invasive diagnostics.
